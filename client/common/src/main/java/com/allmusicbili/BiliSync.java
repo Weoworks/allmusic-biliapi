@@ -129,12 +129,13 @@ public final class BiliSync {
      */
     public boolean onSetMusic(Object player, String url) {
         if (url == null || url.isEmpty()) return false;
-        // 只有打过补丁的 biliapi（clientSidePlayback=true）会发 bili://。
+        // 只有打过补丁的 biliapi（legacyServerFfmpeg=false）会发 bili://。
         // 旧服务端返回 http(s) URL 时保持 AllMusic 原样播放，避免无意中绕过服务端缓存。
         if (!url.startsWith("bili://")) return false;
         if (url.startsWith(LOCAL_PREFIX)) return false;
         String bv = bvidOf(url);
         if (bv.isEmpty()) return false;
+        platform.log("[allmusic-bili] intercept " + bv);
 
         synchronized (lock) {
             if (active && bv.equals(bvid)) {

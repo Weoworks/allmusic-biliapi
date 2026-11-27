@@ -2,7 +2,7 @@ plugins {
     id("fabric-loom") version "1.17-SNAPSHOT"
 }
 
-version = "1.0.0"
+version = "1.1.0"
 group = "com.allmusicbili"
 base {
     archivesName.set("allmusic-bili-fabric-1.21.4")

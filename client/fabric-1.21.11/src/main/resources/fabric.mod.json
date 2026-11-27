@@ -20,6 +20,7 @@
     "fabric-api": "*"
   },
   "suggests": {
-    "allmusic_client": ">=4.3.2"
+    "allmusic_client": ">=4.3.2",
+    "allmusic": ">=4.3.2"
   }
 }

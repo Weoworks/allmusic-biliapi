@@ -182,14 +182,14 @@ public class BiliMusicApi implements IMusicApi {
 
         // ---- 检查依赖 ----
         // 客户端侧播放不需要服务端 ffmpeg / HTTP 文件服务。
-        boolean clientSide = config.clientSidePlayback;
-        boolean ffmpegOk = clientSide || checkFfmpeg();
+        boolean clientSide = !config.legacyServerFfmpeg;
+        boolean ffmpegOk = !config.legacyServerFfmpeg || checkFfmpeg();
         boolean dirOk = ensureCacheDirectory();
         boolean fileServerOk = !config.advanced.http.enabled;
         if (dirOk) {
             cleanupCache(effectiveCachePath);
         }
-        if (!clientSide && config.advanced.http.enabled && config.serveUrl != null && ffmpegOk && dirOk) {
+        if (config.legacyServerFfmpeg && config.advanced.http.enabled && config.serveUrl != null && ffmpegOk && dirOk) {
             fileServer = new BiliHttpServer(effectiveCachePath, config.advanced.http.port,
                     List.of(config.advanced.http.listenAddresses), this::debugLog);
             fileServerOk = fileServer.start();
@@ -207,7 +207,7 @@ public class BiliMusicApi implements IMusicApi {
             String cachePathText = effectiveCachePath == null ? "(未初始化)"
                     : effectiveCachePath.toAbsolutePath().toString();
             debugLog("配置加载完成：缓存目录=" + cachePathText
-                    + "，clientSidePlayback=" + clientSide
+                    + "，legacyServerFfmpeg=" + config.legacyServerFfmpeg
                     + "，serveUrl=" + config.serveUrl + "，ffmpeg=" + config.ffmpegPath
                     + "，port=" + config.advanced.http.port + "，quality=" + config.quality
                     + "，streamMode=" + config.advanced.streamMode + "，httpServerEnabled="
@@ -630,8 +630,10 @@ public class BiliMusicApi implements IMusicApi {
             return null;
         }
 
-        if (config != null && config.clientSidePlayback) {
-            debugLog("客户端侧播放：" + id);
+        if (config == null || !config.legacyServerFfmpeg) {
+            if (config != null) {
+                debugLog("客户端侧播放：" + id);
+            }
             return "bili://" + id;
         }
 

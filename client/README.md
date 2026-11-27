@@ -34,20 +34,20 @@ client/
   libs/jump3r-1.0.5.jar
 ```
 
-服务端 B 站 API 插件在 `../server/`，本地构建产物为 `../server/build/libs/biliapi-3.5.jar`；预构建版本见 [Releases](https://github.com/Weoworks/allmusic-biliapi/releases/latest) 中的 `biliapi-3.5.jar`。
+服务端 B 站 API 插件在 `../server/`，本地构建产物为 `../server/build/libs/biliapi-3.6.jar`；预构建版本见 [Releases](https://github.com/Weoworks/allmusic-biliapi/releases/latest) 中的 `biliapi-3.6.jar`。
 
 ## 已构建产物
 
 | 文件 | 用途 |
 | --- | --- |
-| `fabric-1.21.4/build/libs/allmusic-bili-fabric-1.21.4-1.0.0.jar` | Fabric 1.21.4 客户端 |
-| `fabric-1.21.11/build/libs/allmusic-bili-fabric-1.21.11-1.0.0.jar` | Fabric 1.21.11 客户端 |
-| `fabric-26.1/build/libs/allmusic-bili-fabric-26.1-1.0.0.jar` | Fabric 26.1 客户端 |
-| `fabric-26.2/build/libs/allmusic-bili-fabric-26.2-1.0.0.jar` | Fabric 26.2 客户端 |
-| `fabric-26.3/build/libs/allmusic-bili-fabric-26.3-1.0.0.jar` | Fabric 26.3 客户端 |
-| `fabric-1.20.1/build/libs/allmusic-bili-fabric-1.20.1-1.0.0.jar` | Fabric 1.20.1 客户端 |
-| [Releases](https://github.com/Weoworks/allmusic-biliapi/releases/latest) 中的 `biliapi-3.5.jar` | 改造后的 biliapi：客户端播放 + 进度跟踪 |
-| `paper-plugin/build/libs/allmusic-bili-paper-1.0.0.jar` | 旧方案，可选；不要和上面的 biliapi 同时安装 |
+| `fabric-1.21.4/build/libs/allmusic-bili-fabric-1.21.4-1.1.0.jar` | Fabric 1.21.4 客户端 |
+| `fabric-1.21.11/build/libs/allmusic-bili-fabric-1.21.11-1.1.0.jar` | Fabric 1.21.11 客户端 |
+| `fabric-26.1/build/libs/allmusic-bili-fabric-26.1-1.1.0.jar` | Fabric 26.1 客户端 |
+| `fabric-26.2/build/libs/allmusic-bili-fabric-26.2-1.1.0.jar` | Fabric 26.2 客户端 |
+| `fabric-26.3/build/libs/allmusic-bili-fabric-26.3-1.1.0.jar` | Fabric 26.3 客户端 |
+| `fabric-1.20.1/build/libs/allmusic-bili-fabric-1.20.1-1.1.0.jar` | Fabric 1.20.1 客户端 |
+| [Releases](https://github.com/Weoworks/allmusic-biliapi/releases/latest) 中的 `biliapi-3.6.jar` | 改造后的 biliapi：客户端播放 + 进度跟踪 |
+| `paper-plugin/build/libs/allmusic-bili-paper-1.1.0.jar` | 旧方案，可选；不要和上面的 biliapi 同时安装 |
 
 ## 安装
 
@@ -62,23 +62,23 @@ client/
 3. 把对应版本的 `allmusic-bili-fabric-*.jar` 放进 `mods/`。每个 jar 的 `minecraft` 依赖已锁定到自己的版本段（`~1.20.1`、`~1.21.4`、`~1.21.11`、`~26.1`、`~26.2`、`~26.3`），装错版本会被 Fabric 直接拒绝，而不是进游戏后崩溃。
 4. 启动游戏。首次播放会在聊天栏上方显示下载/转码进度。
 
-> 本模组通过 Mixin 注入 AllMusic 的类，**必须安装 AllMusic** 才能播放 B 站歌曲；Mixin 配置带前置检查插件，缺少 AllMusic 时会跳过这些注入、不会导致游戏崩溃，但 B 站播放功能不可用。
+> 本模组通过 Mixin 注入 AllMusic 的类，**必须安装 AllMusic** 才能播放 B 站歌曲。1.1.0 起 Mixin 不再带“检测不到 AllMusic 就静默跳过”的前置插件：缺少 AllMusic 时会在启动阶段报错，而不是进游戏后才发现 `bili://` 没有被拦截。
 
 ### 服务端（Paper/Spigot）
 
-1. 把 `biliapi-3.5.jar` 放进 `plugins/allmusic/api/`，替换旧的 biliapi。
-2. **不要**再安装 `allmusic-bili-paper-1.0.0.jar`：单 jar 已包含进度通道和命令，同时安装会重复注册同一个通道。
-3. 启动一次服务器，确认 `plugins/allmusic/api/bili.json` 中 `clientSidePlayback` 和 `progressTracking` 都为 `true`。这是默认值。
+1. 把 `biliapi-3.6.jar` 放进 `plugins/allmusic/api/`，替换旧的 biliapi。
+2. **不要**再安装 `allmusic-bili-paper-1.1.0.jar`：单 jar 已包含进度通道和命令，同时安装会重复注册同一个通道。
+3. 启动一次服务器，确认 `plugins/allmusic/api/bili.json` 中 `legacyServerFfmpeg` 为 `false`，`progressTracking` 为 `true`。这是默认值。
 4. 在 `plugins/allmusic/config.json` 里把 `defaultApi` 设为 `bili`。
 5. 重启服务器。玩家播放 B 站歌曲时，服务端不再生成 MP3，只接收进度。
 
-服务端不需要 ffmpeg；只有把 `clientSidePlayback` 改回 `false` 时才需要旧版依赖。
+服务端不需要 ffmpeg；只有把 `legacyServerFfmpeg` 设为 `true` 时才需要旧版依赖。
 
-> **重要**：开启 `clientSidePlayback` 后，服务端下发的播放地址是 `bili://BV...`，只有安装了本模组的客户端才能解析。原版 AllMusic 客户端会把它当成无效 URL，无法播放。因此这个开关适合“所有听歌玩家都装本模组”的服务器；如果还有原版客户端，请把开关设为 `false`，保留服务端转码。
+> **重要**：默认（`legacyServerFfmpeg=false`）服务端下发的播放地址是 `bili://BV...`，只有安装了本模组的客户端才能解析。原版 AllMusic 客户端会把它当成无效 URL，无法播放。如果还有原版客户端，请把 `legacyServerFfmpeg` 设为 `true`，保留服务端转码。
 
 ## 命令
 
-命令由 `biliapi-3.5.jar` 动态注册，不需要 Paper 插件：
+命令由 `biliapi-3.6.jar` 动态注册，不需要 Paper 插件：
 
 ```text
 /allmusicbili                 查看自己的当前进度
@@ -168,10 +168,10 @@ cd ..\server
 ## 已验证
 
 - `:fabric-1.21.4:build`、`:fabric-1.21.11:build`、`:fabric-26.1:build`、`:fabric-26.2:build`、`:fabric-26.3:build`、`:fabric-1.20.1:build`、`:paper-plugin:build` 均通过。
-- `biliapi-3.5.jar` 构建通过；配置迁移、裸 JSON/VarInt 解码、大小写不敏感查询已用 harness 验证。
+- `biliapi-3.6.jar` 构建通过；配置迁移、裸 JSON/VarInt 解码、大小写不敏感查询已用 harness 验证。
 - 用 `BiliCli` 对 `BV1GJ411x7h7` 做过端到端验证：取到标题、cid、时长、封面，下载 5.4 MB DASH 音频，解出 9952 个 AAC 样本（48 kHz 双声道），转出 5.1 MB MP3。
 - 六个 Fabric jar 内均已确认包含 `fabric.mod.json`、Mixin 配置、全部 `com/allmusicbili/*` 类和 `de/sciss/jump3r/*`；1.21.11 的 Mixin 级别为 JAVA_21，26.x 为 JAVA_25。
-- biliapi jar 已通过 `javap` 确认包含 `clientSidePlayback` 分支和 `ProgressBridge`。
+- biliapi jar 已通过 `javap` 确认包含 `legacyServerFfmpeg` 分支和 `ProgressBridge`。
 
 未做真实 Paper 服务端运行测试：Paper 1.20.1 build 68 下载已 410，且本地没有 AllMusic 服务端 jar。
 

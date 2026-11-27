@@ -2,14 +2,14 @@
 
 把 AllMusic 的 B 站服务端 API 插件和 Fabric 客户端模组放在同一个仓库里：
 
-- `server/`：改造后的 `biliapi`（3.5）。服务端只负责解析 B 站元数据、下发 `bili://BV...`，并记录每个客户端的播放进度；不下载音频、不转码、不需要 ffmpeg。
+- `server/`：改造后的 `biliapi`（3.6）。服务端只负责解析 B 站元数据、下发 `bili://BV...`，并记录每个客户端的播放进度；不下载音频、不转码、不需要 ffmpeg。
 - `client/`：AllMusicBili 客户端模组。客户端下载 DASH 音频、用纯 Java（jump3r/LAME）转 MP3、缓存 3 天，并复用 AllMusic 的播放器和 HUD。
 - [GitHub Releases](https://github.com/Weoworks/allmusic-biliapi/releases/latest)：预构建 jar 与 `SHA256SUMS.txt`（不提交进仓库）。
 
 ## 目录
 
 ```text
-server/              biliapi 3.5 服务端 API 插件（Gradle 工程）
+server/              biliapi 3.6 服务端 API 插件（Gradle 工程）
   src/                bili 包：API、配置、进度通道/命令
   libs/               编译用 AllMusic API、Adventure API
 client/              Fabric 客户端模组（Gradle 工程）
@@ -29,7 +29,7 @@ client/              Fabric 客户端模组（Gradle 工程）
 ### 服务端
 
 1. 安装 AllMusic 服务端插件（Paper/Spigot）和 Java 21。
-2. 从 [Releases](https://github.com/Weoworks/allmusic-biliapi/releases/latest) 下载 `biliapi-3.5.jar`，放到：
+2. 从 [Releases](https://github.com/Weoworks/allmusic-biliapi/releases/latest) 下载 `biliapi-3.6.jar`，放到：
 
    ```text
    <server>/plugins/allmusic/api/
@@ -52,20 +52,20 @@ client/              Fabric 客户端模组（Gradle 工程）
 
 | 游戏版本 | Fabric Loader | Java | 客户端 jar |
 | --- | --- | --- | --- |
-| 1.20.1 | 0.19.3+ | 17+ | `allmusic-bili-fabric-1.20.1-1.0.0.jar` |
-| 1.21.4 | 0.19.3+ | 21+ | `allmusic-bili-fabric-1.21.4-1.0.0.jar` |
-| 1.21.11 | 0.19.3+ | 21+ | `allmusic-bili-fabric-1.21.11-1.0.0.jar` |
-| 26.1 | 0.19.3+ | 25+ | `allmusic-bili-fabric-26.1-1.0.0.jar` |
-| 26.2 | 0.19.3+ | 25+ | `allmusic-bili-fabric-26.2-1.0.0.jar` |
-| 26.3 | 0.19.5+ | 25+ | `allmusic-bili-fabric-26.3-1.0.0.jar` |
+| 1.20.1 | 0.19.3+ | 17+ | `allmusic-bili-fabric-1.20.1-1.1.0.jar` |
+| 1.21.4 | 0.19.3+ | 21+ | `allmusic-bili-fabric-1.21.4-1.1.0.jar` |
+| 1.21.11 | 0.19.3+ | 21+ | `allmusic-bili-fabric-1.21.11-1.1.0.jar` |
+| 26.1 | 0.19.3+ | 25+ | `allmusic-bili-fabric-26.1-1.1.0.jar` |
+| 26.2 | 0.19.3+ | 25+ | `allmusic-bili-fabric-26.2-1.1.0.jar` |
+| 26.3 | 0.19.5+ | 25+ | `allmusic-bili-fabric-26.3-1.1.0.jar` |
 
 每个 jar 的 `minecraft` 依赖已锁定到自己的版本段（`~1.20.1`、`~1.21.4`、`~1.21.11`、`~26.1`、`~26.2`、`~26.3`），装错版本会被 Fabric 拒绝加载。26.4 及更高版本尚未适配。
 
 ## 重要兼容性
 
-`clientSidePlayback=true` 时，服务端下发的是 `bili://BV...`，只有安装了 AllMusicBili 客户端的玩家才能播放。原版 AllMusic 客户端无法解析这个地址。
+`legacyServerFfmpeg=false` 时，服务端下发的是 `bili://BV...`，只有安装了 AllMusicBili 客户端的玩家才能播放。原版 AllMusic 客户端无法解析这个地址。
 
-如果服务器还有未安装本模组的玩家，请把 `server` 的 `bili.json` 中 `clientSidePlayback` 改为 `false`，退回到服务端下载 + ffmpeg 转码的旧模式。
+如果服务器还有未安装本模组的玩家，请把 `server` 的 `bili.json` 中 `legacyServerFfmpeg` 改为 `true`，退回到服务端下载 + ffmpeg 转码的旧模式。
 
 ## 构建
 
@@ -76,7 +76,7 @@ cd server
 .\gradlew.bat build
 ```
 
-产物：`server/build/libs/biliapi-3.5.jar`。
+产物：`server/build/libs/biliapi-3.6.jar`。
 
 ### 客户端
 

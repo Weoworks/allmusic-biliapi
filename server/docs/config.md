@@ -11,10 +11,10 @@
   "maxAudioLength": 45,
   "maxCacheSize": 512,
   "quality": 4,
-  "clientSidePlayback": true,
+  "legacyServerFfmpeg": false,
   "progressTracking": true,
   "advanced": {
-    "configVersion": 6,
+    "configVersion": 7,
     "debug": false,
     "http": {
       "enabled": true,
@@ -38,9 +38,9 @@
 
 | 配置 | 默认值 | 说明 |
 | --- | --- | --- |
-| `clientSidePlayback` | `true` | `true`：`getPlayUrl` 返回 `bili://BV...`，服务端不下载/转码；`false`：回到服务端下载、ffmpeg 转码、HTTP 分发的旧模式。 |
+| `legacyServerFfmpeg` | `false` | `false`（默认）：`getPlayUrl` 返回 `bili://BV...`，服务端不下载/转码；`true`：回到服务端下载、ffmpeg 转码、HTTP 分发的旧模式。 |
 | `progressTracking` | `true` | 是否注册 `allmusic_bili:progress` 通道和 `/allmusicbili` 命令。非 Bukkit 服务端会自动跳过。 |
-| `cacheDir` | `music_cache` | MP3 缓存目录，可使用绝对路径。只在 `clientSidePlayback=false` 时用于服务端缓存；客户端侧模式仍会尝试创建，但不保存音频。 |
+| `cacheDir` | `music_cache` | MP3 缓存目录，可使用绝对路径。只在 `legacyServerFfmpeg=true` 时用于服务端缓存；客户端侧模式仍会尝试创建，但不保存音频。 |
 | `serveUrl` | `http://localhost:8090/` | 旧模式的音频根地址，必须以 `/` 结尾。客户端侧模式忽略。 |
 | `ffmpegPath` | `ffmpeg` | 旧模式的 ffmpeg 可执行文件或绝对路径。客户端侧模式忽略。 |
 | `maxAudioLength` | `45` | 单曲时长上限，单位分钟；`0` 表示不限。客户端侧模式仍由服务端用它限制点播。 |
@@ -52,7 +52,7 @@
 
 | 配置 | 默认值 | 说明 |
 | --- | --- | --- |
-| `advanced.configVersion` | `6` | 配置结构版本，由插件维护，不要手动修改。缺失或不匹配时会补齐缺少项，并保留已有值。 |
+| `advanced.configVersion` | `7` | 配置结构版本，由插件维护，不要手动修改。缺失或不匹配时会补齐缺少项，并保留已有值。 |
 | `advanced.debug` | `false` | 是否输出详细调试日志。 |
 | `advanced.http.enabled` | `true` | 旧模式是否启动内置 HTTP 文件服务。客户端侧模式不启动。 |
 | `advanced.http.port` | `8090` | 内置 HTTP 服务端口，范围 `1–65535`；无效值回退为 `8090`。 |
@@ -67,7 +67,7 @@
 
 ## 客户端侧模式
 
-默认 `clientSidePlayback=true`：
+默认 `legacyServerFfmpeg=false`：
 
 - `getMusic` 仍请求 B 站接口取标题、UP 主、封面、cid、时长；
 - `getPlayUrl` 在通过 `checkId` 后直接返回 `bili://BV...`；
@@ -75,7 +75,7 @@
 - 服务端只保留搜索、歌曲信息和进度跟踪；
 - 客户端 AllMusicBili 负责下载 DASH 音频、纯 Java 转 MP3、3 天缓存和本地播放。
 
-如果还有未安装 AllMusicBili 的原版客户端，请把 `clientSidePlayback` 设为 `false`，否则它们无法播放。
+如果还有未安装 AllMusicBili 的原版客户端，请把 `legacyServerFfmpeg` 设为 `true`，否则它们无法播放。
 
 ## 进度跟踪
 
@@ -99,7 +99,7 @@
 
 ## 旧模式（服务端转码）
 
-`clientSidePlayback=false` 时恢复原有流程：
+`legacyServerFfmpeg=true` 时恢复原有流程：
 
 ```text
 B 站 DASH/MP4 -> 服务端下载 -> ffmpeg 转 MP3 -> cacheDir -> 内置 HTTP -> serveUrl/BV.mp3
@@ -125,7 +125,7 @@ B 站 DASH/MP4 -> 服务端下载 -> ffmpeg 转 MP3 -> cacheDir -> 内置 HTTP -
 ## 常见问题
 
 - **API 未启用**：客户端侧模式检查日志是否出现“客户端侧播放”；旧模式检查 `serveUrl`、ffmpeg、缓存目录权限和端口占用。
-- **客户端无法播放**：确认客户端安装了 AllMusicBili；`clientSidePlayback=true` 时原版客户端不能解析 `bili://`。
+- **客户端无法播放**：确认客户端安装了 AllMusicBili；`legacyServerFfmpeg=false` 时原版客户端不能解析 `bili://`。
 - **没有 /allmusicbili**：确认服务端是 Paper/Spigot、AllMusic 插件已启用，且日志没有“未启用 Bukkit 进度跟踪”。
 - **进度不更新**：确认客户端版本支持裸 UTF-8 进度包；服务端也兼容旧的 VarInt 前缀。
 - **通道冲突**：不要同时安装旧的 `allmusic-bili-paper` 插件和本 biliapi。

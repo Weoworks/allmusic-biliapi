@@ -21,7 +21,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 public class BiliConfig {
-    public static final int CONFIG_VERSION = 6;
+    public static final int CONFIG_VERSION = 7;
     public static final String DEFAULT_CACHE_DIR = "music_cache";
     public static final String DEFAULT_STREAM_MODE = "dash";
     public static final String DEFAULT_USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
@@ -36,10 +36,11 @@ public class BiliConfig {
     public int maxCacheSize = 512;
     public int quality = 4;
     /**
-     * true 时 getPlayUrl 只返回 bili://BV...，由客户端模组下载、转 MP3 并缓存；
+     * 客户端侧播放始终启用：getPlayUrl 默认只返回 bili://BV...，由客户端模组下载、转 MP3 并缓存，
      * 服务端不再下载音频、不再调用 ffmpeg，也不需要 serveUrl / HTTP 文件服务。
+     * 仅在需要兼容未安装客户端模组的原版玩家时，才把本开关设为 true，退回旧的服务端 ffmpeg 模式。
      */
-    public boolean clientSidePlayback = true;
+    public boolean legacyServerFfmpeg = false;
     /**
      * true 时通过 AllMusic 插件实例注册 allmusic_bili:progress 通道，
      * 接收客户端上报的当前播放进度，并提供 /allmusicbili 查询命令。
@@ -70,9 +71,9 @@ public class BiliConfig {
         if (!file.exists()) {
             BiliConfig defaults = new BiliConfig();
             save(file, defaults, gson, logger);
-            logger.accept(defaults.clientSidePlayback
-                    ? "<light_purple>[BiliAPI]<yellow>已生成 bili.json 默认配置（客户端侧播放：不需要 serveUrl / ffmpeg / HTTP 文件服务）"
-                    : "<light_purple>[BiliAPI]<yellow>已生成 bili.json 默认配置；如客户端不在本机，请将 serveUrl 改为客户端可访问的地址后重载");
+            logger.accept(defaults.legacyServerFfmpeg
+                    ? "<light_purple>[BiliAPI]<yellow>已生成 bili.json 默认配置（旧服务端 ffmpeg 模式；需要 serveUrl / ffmpeg / HTTP 文件服务）"
+                    : "<light_purple>[BiliAPI]<yellow>已生成 bili.json 默认配置（客户端侧播放：不需要 serveUrl / ffmpeg / HTTP 文件服务）");
             return defaults;
         }
 
@@ -103,6 +104,11 @@ public class BiliConfig {
             changed = true;
         }
         changed |= mergeMissing(json, createDefaultConfigJson(gson));
+        if (json.has("clientSidePlayback")) {
+            json.remove("clientSidePlayback");
+            changed = true;
+            logger.accept("<light_purple>[BiliAPI]<yellow>已移除 clientSidePlayback：客户端侧播放始终启用；如需旧服务端 ffmpeg 模式，请设置 legacyServerFfmpeg=true");
+        }
         json.getAsJsonObject("advanced").addProperty("configVersion", CONFIG_VERSION);
         if (json.has("configVersion")) {
             json.remove("configVersion");

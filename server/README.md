@@ -1,6 +1,6 @@
 # AllMusic BiliAPI（服务端）
 
-为 AllMusic 提供 B 站搜索、点歌和**客户端侧播放**支持。本分支（3.5）把服务端进度跟踪也合并进同一个 `biliapi.jar`：只放这一个 API jar，就能完成 B 站歌曲下发和每客户端进度记录，不再需要额外的 Paper 插件。
+为 AllMusic 提供 B 站搜索、点歌和**客户端侧播放**支持。本分支（3.6）把服务端进度跟踪也合并进同一个 `biliapi.jar`：只放这一个 API jar，就能完成 B 站歌曲下发和每客户端进度记录，不再需要额外的 Paper 插件。
 
 ## 工作方式
 
@@ -17,7 +17,7 @@
 - Java 21
 - AllMusic 服务端（Paper/Spigot；Fabric 服务端没有 Bukkit，进度跟踪会自动跳过，只保留搜索和下发）
 - 客户端：AllMusic + AllMusicBili（Fabric 1.20.1 / 1.21.4 / 1.21.11 / 26.1 / 26.2 / 26.3；见 [客户端说明](../client/README.md)）
-- 只有把 `clientSidePlayback` 改回 `false` 的旧模式才需要 ffmpeg 和 HTTP 文件服务
+- 只有把 `legacyServerFfmpeg` 设为 `true` 的旧模式才需要 ffmpeg 和 HTTP 文件服务
 
 ## 构建
 
@@ -30,12 +30,12 @@
 Windows 使用 `gradlew.bat build`。产物：
 
 ```text
-build/libs/biliapi-3.5.jar
+build/libs/biliapi-3.6.jar
 ```
 
 ## 安装
 
-1. 把 `biliapi-3.5.jar` 放进：
+1. 把 `biliapi-3.6.jar` 放进：
 
    ```text
    <server>/plugins/allmusic/api/
@@ -74,10 +74,10 @@ build/libs/biliapi-3.5.jar
   "maxAudioLength": 45,
   "maxCacheSize": 512,
   "quality": 4,
-  "clientSidePlayback": true,
+  "legacyServerFfmpeg": false,
   "progressTracking": true,
   "advanced": {
-    "configVersion": 6,
+    "configVersion": 7,
     "debug": false,
     "http": {
       "enabled": true,
@@ -99,15 +99,15 @@ build/libs/biliapi-3.5.jar
 
 | 配置 | 默认值 | 说明 |
 | --- | --- | --- |
-| `clientSidePlayback` | `true` | `getPlayUrl` 直接返回 `bili://BV...`，服务端不下载/转码，也不启动 HTTP 文件服务。 |
+| `legacyServerFfmpeg` | `false` | `false`（默认）：客户端侧播放，`getPlayUrl` 直接返回 `bili://BV...`，服务端不下载/转码，也不启动 HTTP 文件服务；`true`：旧的服务端 ffmpeg 模式。 |
 | `progressTracking` | `true` | 注册 `allmusic_bili:progress` 通道和 `/allmusicbili` 命令。 |
 | `cacheDir` | `music_cache` | 仅旧模式使用；客户端侧模式仍会尝试创建，但不需要缓存音频。 |
 | `maxAudioLength` | `45` | 服务端仍用它限制可点播的视频时长（分钟，`0` 为不限）。 |
-| `advanced.configVersion` | `6` | 配置结构版本，由插件维护，不要手改。 |
+| `advanced.configVersion` | `7` | 配置结构版本，由插件维护，不要手改。 |
 
 ### 旧的服务端转码模式
 
-把 `clientSidePlayback` 设为 `false` 即回到原行为：服务端下载 DASH/MP4、调用 ffmpeg 转 MP3、启动内置 HTTP 服务，并下发 `serveUrl` 地址。此时需要：
+把 `legacyServerFfmpeg` 设为 `true` 即回到原行为：服务端下载 DASH/MP4、调用 ffmpeg 转 MP3、启动内置 HTTP 服务，并下发 `serveUrl` 地址。此时需要：
 
 - 可执行的 `ffmpegPath`
 - 客户端可访问的 `serveUrl`（以 `/` 结尾）
@@ -164,4 +164,3 @@ build/libs/biliapi-3.5.jar
 ## 许可证
 
 MIT（沿用原 biliapi 项目）。
-

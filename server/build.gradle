@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'bili'
-version = '3.5'
+version = '3.6'
 
 // 不强制 toolchain，允许用 JDK 21+（含 JDK 26）编译；字节码仍为 Java 21。
 java {
@@ -28,5 +28,5 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 tasks.jar {
-    archiveFileName = 'biliapi-3.5.jar'
+    archiveFileName = 'biliapi-3.6.jar'
 }
