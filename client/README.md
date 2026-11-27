@@ -20,7 +20,7 @@ AllMusic 的 B 站伴生客户端模组：客户端从 B 站拉取音频并在�
 ## 目录
 
 ```text
-AllMusicBiliMod/
+client/
   common/            与平台无关的核心（BiliSync、B 站 API、缓存、转码、Mixin、本地 HTTP）
   platform-common/   共用 Minecraft 界面代码（SeekSlider、ScreenHooks、ScreenAccessor）
   stubs/             仅编译用的 AllMusic codec 类
