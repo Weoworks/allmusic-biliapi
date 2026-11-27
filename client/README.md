@@ -2,7 +2,7 @@
 
 AllMusic 的 B 站伴生客户端模组：客户端从 B 站拉取音频并在本地转成 MP3、缓存 3 天；服务端只用一个改造后的 `biliapi.jar` 下发 `bili://BV...` 并记录每个客户端当前播放进度。它复用 AllMusic 的 HUD、OpenAL 播放器和声音设置界面，不修改 AllMusic 本身。
 
-本目录是整合仓库的 `client/` 部分；服务端 API 插件在 [`../server/`](../server/README.md)，预构建文件在 [`../dist/`](../dist/)。
+本目录是整合仓库的 `client/` 部分；服务端 API 插件在 [`../server/`](../server/README.md)，预构建文件见 [GitHub Releases](https://github.com/Weoworks/allmusic-biliapi/releases/latest)。
 
 ## 它做什么
 
@@ -34,7 +34,7 @@ client/
   libs/jump3r-1.0.5.jar
 ```
 
-服务端 B 站 API 插件在 `../server/`，产物为 `../server/build/libs/biliapi-3.5.jar`；预构建版本在 `../dist/biliapi-3.5.jar`。
+服务端 B 站 API 插件在 `../server/`，本地构建产物为 `../server/build/libs/biliapi-3.5.jar`；预构建版本见 [Releases](https://github.com/Weoworks/allmusic-biliapi/releases/latest) 中的 `biliapi-3.5.jar`。
 
 ## 已构建产物
 
@@ -46,7 +46,7 @@ client/
 | `fabric-26.2/build/libs/allmusic-bili-fabric-26.2-1.0.0.jar` | Fabric 26.2 客户端 |
 | `fabric-26.3/build/libs/allmusic-bili-fabric-26.3-1.0.0.jar` | Fabric 26.3 客户端 |
 | `fabric-1.20.1/build/libs/allmusic-bili-fabric-1.20.1-1.0.0.jar` | Fabric 1.20.1 客户端 |
-| `../dist/biliapi-3.5.jar` | 改造后的 biliapi：客户端播放 + 进度跟踪 |
+| [Releases](https://github.com/Weoworks/allmusic-biliapi/releases/latest) 中的 `biliapi-3.5.jar` | 改造后的 biliapi：客户端播放 + 进度跟踪 |
 | `paper-plugin/build/libs/allmusic-bili-paper-1.0.0.jar` | 旧方案，可选；不要和上面的 biliapi 同时安装 |
 
 ## 安装

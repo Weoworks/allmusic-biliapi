@@ -4,7 +4,7 @@
 
 - `server/`：改造后的 `biliapi`（3.5）。服务端只负责解析 B 站元数据、下发 `bili://BV...`，并记录每个客户端的播放进度；不下载音频、不转码、不需要 ffmpeg。
 - `client/`：AllMusicBili 客户端模组。客户端下载 DASH 音频、用纯 Java（jump3r/LAME）转 MP3、缓存 3 天，并复用 AllMusic 的播放器和 HUD。
-- `dist/`：预构建产物，含 SHA256 校验和。
+- [GitHub Releases](https://github.com/Weoworks/allmusic-biliapi/releases/latest)：预构建 jar 与 `SHA256SUMS.txt`（不提交进仓库）。
 
 ## 目录
 
@@ -22,7 +22,6 @@ client/              Fabric 客户端模组（Gradle 工程）
   fabric-26.2/        Fabric 26.2
   fabric-26.3/        Fabric 26.3
   paper-plugin/       旧方案，单 jar 模式下不要安装
-dist/                 预构建 jar + SHA256SUMS.txt
 ```
 
 ## 快速安装
@@ -30,7 +29,7 @@ dist/                 预构建 jar + SHA256SUMS.txt
 ### 服务端
 
 1. 安装 AllMusic 服务端插件（Paper/Spigot）和 Java 21。
-2. 把 `dist/biliapi-3.5.jar` 放到：
+2. 从 [Releases](https://github.com/Weoworks/allmusic-biliapi/releases/latest) 下载 `biliapi-3.5.jar`，放到：
 
    ```text
    <server>/plugins/allmusic/api/
@@ -49,7 +48,7 @@ dist/                 预构建 jar + SHA256SUMS.txt
 ### 客户端
 
 1. 安装 AllMusic 客户端模组（普通版或 onejar）。
-2. 按游戏版本选择 `dist/` 里的 jar，放进 `mods/`：
+2. 从 [Releases](https://github.com/Weoworks/allmusic-biliapi/releases/latest) 按游戏版本下载对应 jar，放进 `mods/`：
 
 | 游戏版本 | Fabric Loader | Java | 客户端 jar |
 | --- | --- | --- | --- |
@@ -93,7 +92,7 @@ cd client
 - [服务端 API 说明](server/README.md)
 - [服务端配置字段](server/docs/config.md)
 - [客户端说明](client/README.md)
-- [预构建校验和](dist/SHA256SUMS.txt)
+- [预构建产物与校验和](https://github.com/Weoworks/allmusic-biliapi/releases/latest)
 
 ## 许可证
 
