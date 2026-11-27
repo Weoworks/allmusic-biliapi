@@ -2,6 +2,7 @@ package bili;
 
 import bili.config.BiliConfig;
 import bili.http.BiliHttpServer;
+import bili.progress.ProgressBridge;
 import bili.stream.BiliDashStreamProvider;
 import bili.stream.BiliMp4StreamProvider;
 import bili.stream.BiliStreamProvider;
@@ -176,14 +177,19 @@ public class BiliMusicApi implements IMusicApi {
                 ? new BiliDashStreamProvider(this::httpGet, this::debugLog)
                 : new BiliMp4StreamProvider(this::httpGet);
 
+        ProgressBridge.configure(config.progressTracking, config.advanced.debug);
+        ProgressBridge.install();
+
         // ---- 检查依赖 ----
-        boolean ffmpegOk = checkFfmpeg();
+        // 客户端侧播放不需要服务端 ffmpeg / HTTP 文件服务。
+        boolean clientSide = config.clientSidePlayback;
+        boolean ffmpegOk = clientSide || checkFfmpeg();
         boolean dirOk = ensureCacheDirectory();
         boolean fileServerOk = !config.advanced.http.enabled;
         if (dirOk) {
             cleanupCache(effectiveCachePath);
         }
-        if (config.advanced.http.enabled && config.serveUrl != null && ffmpegOk && dirOk) {
+        if (!clientSide && config.advanced.http.enabled && config.serveUrl != null && ffmpegOk && dirOk) {
             fileServer = new BiliHttpServer(effectiveCachePath, config.advanced.http.port,
                     List.of(config.advanced.http.listenAddresses), this::debugLog);
             fileServerOk = fileServer.start();
@@ -192,16 +198,23 @@ public class BiliMusicApi implements IMusicApi {
             }
         }
 
-        if (config.serveUrl != null && ffmpegOk && dirOk && fileServerOk) {
-            startCacheCleanup();
+        if (clientSide || (config.serveUrl != null && ffmpegOk && dirOk && fileServerOk)) {
+            if (dirOk) startCacheCleanup();
             configValid = true;
-            AllMusic.log.data("<light_purple>[BiliAPI]<yellow>B站API已加载");
-            debugLog("配置加载完成：缓存目录=" + effectiveCachePath.toAbsolutePath()
+            AllMusic.log.data(clientSide
+                    ? "<light_purple>[BiliAPI]<yellow>B站API已加载（客户端侧播放，服务端不下载/转码）"
+                    : "<light_purple>[BiliAPI]<yellow>B站API已加载");
+            String cachePathText = effectiveCachePath == null ? "(未初始化)"
+                    : effectiveCachePath.toAbsolutePath().toString();
+            debugLog("配置加载完成：缓存目录=" + cachePathText
+                    + "，clientSidePlayback=" + clientSide
                     + "，serveUrl=" + config.serveUrl + "，ffmpeg=" + config.ffmpegPath
                     + "，port=" + config.advanced.http.port + "，quality=" + config.quality
                     + "，streamMode=" + config.advanced.streamMode + "，httpServerEnabled="
                     + config.advanced.http.enabled + "，debug=" + config.advanced.debug);
-            if (config.advanced.http.enabled) {
+            if (clientSide) {
+                debugLog("客户端侧播放已启用：服务端只返回 bili://BV...，不启动 HTTP 文件服务");
+            } else if (config.advanced.http.enabled) {
                 debugLog("HTTP 监听地址：" + String.join(", ", config.advanced.http.listenAddresses));
             } else {
                 debugLog("内置 HTTP 服务已禁用，使用外部 HTTP 服务提供缓存文件");
@@ -615,6 +628,11 @@ public class BiliMusicApi implements IMusicApi {
         if (!checkId(id)) {
             AllMusic.log.data("<light_purple>[BiliAPI]<red>无效BV号：" + id);
             return null;
+        }
+
+        if (config != null && config.clientSidePlayback) {
+            debugLog("客户端侧播放：" + id);
+            return "bili://" + id;
         }
 
         ActivePlayTask task = new ActivePlayTask();

@@ -3,12 +3,12 @@ plugins {
 }
 
 group = 'bili'
-version = '3.4'
+version = '3.5'
 
+// 不强制 toolchain，允许用 JDK 21+（含 JDK 26）编译；字节码仍为 Java 21。
 java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
-    }
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
 }
 
 repositories {
@@ -19,7 +19,7 @@ repositories {
 dependencies {
     compileOnly fileTree(dir: 'libs', include: ['*.jar'])
     compileOnly "com.google.code.gson:gson:2.14.0"
-    compileOnly "net.kyori:adventure-api:4.26.1"
+    // adventure-api 放在 libs/ 里，避免离线构建时还要访问 Maven。
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -28,5 +28,5 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 tasks.jar {
-    archiveFileName = 'biliapi-3.4.jar'
+    archiveFileName = 'biliapi-3.5.jar'
 }
