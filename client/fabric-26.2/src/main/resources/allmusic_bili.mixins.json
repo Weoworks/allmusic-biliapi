@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.allmusicbili.mixin",
+  "plugin": "com.allmusicbili.mixin.AllMusicBiliMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "AllMusicPlayerMixin",
+    "AllMusicCoreMixin",
+    "ScreenAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

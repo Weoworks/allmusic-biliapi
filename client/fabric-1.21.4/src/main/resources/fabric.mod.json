@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "allmusic_bili",
+  "version": "${version}",
+  "name": "AllMusic Bilibili Companion",
+  "description": "Client-side Bilibili audio download, MP3 cache and per-client progress sync for AllMusic.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.allmusicbili.fabric.FabricBiliMod"
+    ]
+  },
+  "mixins": [
+    "allmusic_bili.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "allmusic_client": ">=4.3.2",
+    "allmusic": ">=4.3.2"
+  }
+}

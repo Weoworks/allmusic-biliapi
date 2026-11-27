@@ -1,0 +1,17 @@
+name: AllMusicBili
+version: '${version}'
+main: com.allmusicbili.paper.AllMusicBiliPlugin
+api-version: '1.20'
+authors: [AllMusicBili]
+description: 记录每个客户端当前播放的 Bilibili 视频进度（不下载、不转码）。
+commands:
+  allmusicbili:
+    description: 查看 Bilibili 播放进度
+    usage: /allmusicbili [list|info <player>|clear]
+    aliases: [amb, bili]
+    permission: allmusicbili.use
+permissions:
+  allmusicbili.use:
+    default: true
+  allmusicbili.admin:
+    default: op

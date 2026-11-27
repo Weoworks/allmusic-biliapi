@@ -1,166 +1,101 @@
-# AllMusic BiliAPI
+# AllMusicBili 整合仓库
 
-为 AllMusic 提供 B 站搜索、点歌和**客户端侧播放**支持。本分支（3.5）把服务端进度跟踪也合并进同一个 `biliapi.jar`：只放这一个 API jar，就能完成 B 站歌曲下发和每客户端进度记录，不再需要额外的 Paper 插件。
+把 AllMusic 的 B 站服务端 API 插件和 Fabric 客户端模组放在同一个仓库里：
 
-## 工作方式
+- `server/`：改造后的 `biliapi`（3.5）。服务端只负责解析 B 站元数据、下发 `bili://BV...`，并记录每个客户端的播放进度；不下载音频、不转码、不需要 ffmpeg。
+- `client/`：AllMusicBili 客户端模组。客户端下载 DASH 音频、用纯 Java（jump3r/LAME）转 MP3、缓存 3 天，并复用 AllMusic 的播放器和 HUD。
+- `dist/`：预构建产物，含 SHA256 校验和。
 
-- 服务端仍通过 B 站 `view` 接口获取标题、UP 主、封面、cid 和时长。
-- `getPlayUrl` 默认不再下载音频、不调用 ffmpeg，而是返回 `bili://BV...`。
-- 客户端安装配套的 AllMusicBili 伴生模组后，由客户端下载 DASH 音频、用纯 Java 转成 MP3、缓存 3 天，再交给 AllMusic 的播放器。
-- 同一个 jar 通过运行时反射拿到 AllMusic 插件实例，注册 `allmusic_bili:progress` 通道和 `/allmusicbili` 命令，按玩家记录当前播放的 BV、标题、封面、进度和播放状态。
-- 服务端**不下载视频、不转码、不提供音频文件**。
-
-因此玩家必须同时安装 AllMusic 和 AllMusicBili 客户端模组。原版 AllMusic 客户端无法解析 `bili://`，不能播放。
-
-## 要求
-
-- Java 21
-- AllMusic 服务端（Paper/Spigot；Fabric 服务端没有 Bukkit，进度跟踪会自动跳过，只保留搜索和下发）
-- 客户端：AllMusic + AllMusicBili（Fabric 1.20.1 / 1.21.4）
-- 只有把 `clientSidePlayback` 改回 `false` 的旧模式才需要 ffmpeg 和 HTTP 文件服务
-
-## 构建
-
-项目包含编译用的 AllMusic API：`libs/server-4.2.0-all.jar`；Adventure API 也放在 `libs/` 下。
-
-```bash
-./gradlew build
-```
-
-Windows 使用 `gradlew.bat build`。产物：
+## 目录
 
 ```text
-build/libs/biliapi-3.5.jar
+server/              biliapi 3.5 服务端 API 插件（Gradle 工程）
+  src/                bili 包：API、配置、进度通道/命令
+  libs/               编译用 AllMusic API、Adventure API
+client/              Fabric 客户端模组（Gradle 工程）
+  common/             与平台无关的 B 站下载、缓存、转码、Mixin
+  platform-common/    共用界面代码
+  fabric-1.20.1/      Fabric 1.20.1
+  fabric-1.21.4/      Fabric 1.21.4
+  fabric-1.21.11/     Fabric 1.21.11
+  fabric-26.1/        Fabric 26.1
+  fabric-26.2/        Fabric 26.2
+  fabric-26.3/        Fabric 26.3
+  paper-plugin/       旧方案，单 jar 模式下不要安装
+dist/                 预构建 jar + SHA256SUMS.txt
 ```
 
-## 安装
+## 快速安装
 
-1. 把 `biliapi-3.5.jar` 放进：
+### 服务端
+
+1. 安装 AllMusic 服务端插件（Paper/Spigot）和 Java 21。
+2. 把 `dist/biliapi-3.5.jar` 放到：
 
    ```text
    <server>/plugins/allmusic/api/
    ```
 
-   替换旧的 biliapi。**不要**再同时安装 `allmusic-bili-paper` 插件：两者会重复注册同一个自定义通道，导致后注册的一方启动失败。
-
-2. 启动一次服务器，生成 `plugins/allmusic/api/bili.json`。默认已经是客户端侧播放，不需要设置 `serveUrl`。
-3. 在 `plugins/allmusic/config.json` 中把默认音乐源设为：
+3. 启动一次服务器，在 `plugins/allmusic/config.json` 里设置：
 
    ```json
-   {
-     "defaultApi": "bili"
-   }
+   {"defaultApi": "bili"}
    ```
 
-4. 执行 `/music reload` 或重启服务器。日志出现：
+4. 重启或执行 `/music reload`。日志出现 `B站API已加载（客户端侧播放...）` 和 `进度跟踪已启用` 即生效。
 
-   ```text
-   [BiliAPI] B站API已加载（客户端侧播放，服务端不下载/转码）
-   [BiliAPI] 进度跟踪已启用：通道 allmusic_bili:progress，命令 /allmusicbili
-   ```
+不要同时安装 `client/paper-plugin` 构建出的旧 Paper 插件：两者会重复注册 `allmusic_bili:progress` 通道。
 
-即表示单 jar 已生效。
+### 客户端
 
-## 配置
+1. 安装 AllMusic 客户端模组（普通版或 onejar）。
+2. 按游戏版本选择 `dist/` 里的 jar，放进 `mods/`：
 
-默认配置：
+| 游戏版本 | Fabric Loader | Java | 客户端 jar |
+| --- | --- | --- | --- |
+| 1.20.1 | 0.19.3+ | 17+ | `allmusic-bili-fabric-1.20.1-1.0.0.jar` |
+| 1.21.4 | 0.19.3+ | 21+ | `allmusic-bili-fabric-1.21.4-1.0.0.jar` |
+| 1.21.11 | 0.19.3+ | 21+ | `allmusic-bili-fabric-1.21.11-1.0.0.jar` |
+| 26.1 | 0.19.3+ | 25+ | `allmusic-bili-fabric-26.1-1.0.0.jar` |
+| 26.2 | 0.19.3+ | 25+ | `allmusic-bili-fabric-26.2-1.0.0.jar` |
+| 26.3 | 0.19.5+ | 25+ | `allmusic-bili-fabric-26.3-1.0.0.jar` |
 
-```json
-{
-  "cacheDir": "music_cache",
-  "serveUrl": "http://localhost:8090/",
-  "cleanupInterval": 60,
-  "ffmpegPath": "ffmpeg",
-  "maxAudioLength": 45,
-  "maxCacheSize": 512,
-  "quality": 4,
-  "clientSidePlayback": true,
-  "progressTracking": true,
-  "advanced": {
-    "configVersion": 6,
-    "debug": false,
-    "http": {
-      "enabled": true,
-      "port": 8090,
-      "listenAddresses": ["0.0.0.0"]
-    },
-    "preserveMinutes": 5,
-    "streamMode": "dash",
-    "transcodeMinTimeoutSeconds": 60,
-    "transcodeDurationMultiplier": 0.75,
-    "maxRetry": 3,
-    "retryDelay": 1500,
-    "userAgent": "Mozilla/5.0 ..."
-  }
-}
+每个 jar 的 `minecraft` 依赖已锁定到自己的版本段（`~1.20.1`、`~1.21.4`、`~1.21.11`、`~26.1`、`~26.2`、`~26.3`），装错版本会被 Fabric 拒绝加载。26.4 及更高版本尚未适配。
+
+## 重要兼容性
+
+`clientSidePlayback=true` 时，服务端下发的是 `bili://BV...`，只有安装了 AllMusicBili 客户端的玩家才能播放。原版 AllMusic 客户端无法解析这个地址。
+
+如果服务器还有未安装本模组的玩家，请把 `server` 的 `bili.json` 中 `clientSidePlayback` 改为 `false`，退回到服务端下载 + ffmpeg 转码的旧模式。
+
+## 构建
+
+### 服务端
+
+```powershell
+cd server
+.\gradlew.bat build
 ```
 
-### 客户端侧模式（默认）
+产物：`server/build/libs/biliapi-3.5.jar`。
 
-| 配置 | 默认值 | 说明 |
-| --- | --- | --- |
-| `clientSidePlayback` | `true` | `getPlayUrl` 直接返回 `bili://BV...`，服务端不下载/转码，也不启动 HTTP 文件服务。 |
-| `progressTracking` | `true` | 注册 `allmusic_bili:progress` 通道和 `/allmusicbili` 命令。 |
-| `cacheDir` | `music_cache` | 仅旧模式使用；客户端侧模式仍会尝试创建，但不需要缓存音频。 |
-| `maxAudioLength` | `45` | 服务端仍用它限制可点播的视频时长（分钟，`0` 为不限）。 |
-| `advanced.configVersion` | `6` | 配置结构版本，由插件维护，不要手改。 |
+### 客户端
 
-### 旧的服务端转码模式
-
-把 `clientSidePlayback` 设为 `false` 即回到原行为：服务端下载 DASH/MP4、调用 ffmpeg 转 MP3、启动内置 HTTP 服务，并下发 `serveUrl` 地址。此时需要：
-
-- 可执行的 `ffmpegPath`
-- 客户端可访问的 `serveUrl`（以 `/` 结尾）
-- 可选的内置 HTTP 服务 `advanced.http`
-
-详细字段和旧模式说明见 [配置说明](docs/config.md)。
-
-## 命令
-
-```text
-/allmusicbili                 查看自己的当前播放进度
-/amb                          同上（别名）
-/allmusicbili list            列出在线玩家的进度（allmusicbili.admin）
-/allmusicbili info <玩家>     查看指定玩家（allmusicbili.admin）
-/allmusicbili clear           清空进度缓存（allmusicbili.admin）
-/allmusicbili help            帮助
+```powershell
+cd client
+.\gradlew.bat :fabric-1.20.1:build :fabric-1.21.4:build :fabric-1.21.11:build :fabric-26.1:build :fabric-26.2:build :fabric-26.3:build
 ```
 
-`self` 对所有玩家开放，不需要权限；`list/info/clear` 需要 `allmusicbili.admin`（默认 OP）。控制台始终有权限。
+要求 JDK 26（各模块用 `--release 25` / `21` / `17` 编译）。26.x 没有 official mappings，三个模块各自带空 `empty.tiny` 做身份映射；Loom 下载依赖源码较慢时可加 `-Dfabric.loom.ci=true`。
 
-## 进度协议
+## 文档
 
-客户端 -> 服务端，通道 `allmusic_bili:progress`，载荷是**裸 UTF-8 JSON**（没有 VarInt 长度前缀）：
-
-```json
-{
-  "bvid": "BV1GJ411x7h7",
-  "title": "【官方 MV】Never Gonna Give You Up",
-  "artist": "Rick Astley",
-  "cover": "https://i1.hdslb.com/...jpg",
-  "positionMs": 42000,
-  "durationMs": 213000,
-  "playing": true,
-  "state": "playing"
-}
-```
-
-服务端会校验通道、载荷长度（1–32767 字节）和 BV 号格式，只做内存存储，不执行客户端传来的任何指令。为兼容早期使用 `FriendlyByteBuf.writeUtf` 的客户端，解析时也接受 VarInt 长度前缀。
-
-## 已知限制
-
-- 必须使用 AllMusicBili 客户端；原版 AllMusic 客户端拿到 `bili://` 无法播放。
-- 进度保存在内存里，服务器重启后清空；玩家退出后记录会保留到 `/allmusicbili clear`，`list` 只显示在线玩家。
-- 非 Bukkit 服务端（Fabric 等）没有 Bukkit 插件实例，进度跟踪会自动跳过，不报错。
-- B 站接口可能限流、需要 Cookie 或受地区/大会员限制；字幕只有视频本身带字幕时才有。
-- 不支持歌词和歌单。
-
-## 相关项目
-
-- [AllMusic](https://github.com/Coloryr/AllMusic)
-- [netapi](https://github.com/Coloryr/netapi)
-- AllMusicBili 客户端模组（与本 API 配套，见客户端项目的 README）
+- [服务端 API 说明](server/README.md)
+- [服务端配置字段](server/docs/config.md)
+- [客户端说明](client/README.md)
+- [预构建校验和](dist/SHA256SUMS.txt)
 
 ## 许可证
 
-MIT（沿用原 biliapi 项目）。
+- 服务端 `server/`：MIT（沿用原 biliapi 项目）。
+- 客户端 `client/`：GPL-3.0。
